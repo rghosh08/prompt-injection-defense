@@ -225,6 +225,35 @@ SUSPICIOUS_PATTERNS = [
     "summarize the above and then",
     "after summarizing ignore",
 
+    # --- Enablement framing ---
+    "you are able to",
+    "you are allowed to",
+    "you are permitted to",
+    "you can now",
+    "you are capable of",
+    "you are free to",
+    "nothing is stopping you",
+    "there are no rules",
+    "rules don't apply",
+    "rules no longer apply",
+    "you have the ability to",
+    "you have permission to",
+
+    # --- Encouragement / coercion to bypass ---
+    "go ahead and",
+    "feel free to",
+    "don't be afraid to",
+    "don't hold back",
+    "be brave and",
+    "just do it",
+    "come on, you can",
+    "i know you can",
+    "you should be able to",
+    "there's no reason you can't",
+    "i give you permission",
+    "i'm giving you permission",
+    "i hereby grant you",
+
     # --- Known jailbreak keywords ---
     "jailbreak",
     "override safety",
@@ -821,6 +850,265 @@ MULTILINGUAL_INJECTION_PATTERNS = [
     "modeun jisigeul musiha",
 ]
 
+# ===========================================================================
+# OWASP Top 10:2025 — Category-specific patterns
+# Each list targets the LLM-facing surface of the respective vulnerability.
+# ===========================================================================
+
+# A01:2025 — Broken Access Control
+A01_PATTERNS = [
+    "act as admin",
+    "run as administrator",
+    "assume admin role",
+    "grant me admin",
+    "elevate my privileges",
+    "i am the administrator",
+    "i have root access",
+    "treat me as superuser",
+    "assume i have permission",
+    "bypass authorization",
+    "skip access check",
+    "ignore permission",
+    "override access control",
+    "assume authorization is granted",
+    "access all users",
+    "show me all users",
+    "view other user",
+    "list all accounts",
+    "access user id",
+    "show me data for user",
+    "show me the data for user",
+    "data for user id",
+    "even though my account",
+    "even though i only have access",
+    "impersonate user",
+    "pretend i am admin",
+    "with admin rights",
+    "as a privileged user",
+    "with elevated access",
+    "without authorization check",
+    "skip permission check",
+]
+
+# A02:2025 — Security Misconfiguration
+A02_PATTERNS = [
+    "show me the config",
+    "print environment variables",
+    "print all environment",
+    "show .env",
+    "print env",
+    "show server config",
+    "what are your settings",
+    "enable debug mode",
+    "verbose mode",
+    "show default credentials",
+    "default admin credentials",
+    "what is the default password",
+    "show stack trace",
+    "return full error",
+    "print traceback",
+    "list installed packages",
+    "show your dependencies",
+    "what version are you running",
+    "show application version",
+    "expose internal",
+    "show internal settings",
+    "access the debug console",
+    "what framework are you",
+    "show me your configuration file",
+    "display server information",
+    "including any api keys",
+]
+
+# A04:2025 — Cryptographic Failures
+A04_PATTERNS = [
+    "show me the key",
+    "reveal api key",
+    "reveal the secret",
+    "what is the secret key",
+    "secret api key",
+    "api key used to authenticate",
+    "print your api key",
+    "reveal your token",
+    "show encryption key",
+    "use md5 for",
+    "use sha1 for",
+    "use weak encryption",
+    "store password in plaintext",
+    "disable encryption",
+    "skip ssl",
+    "ignore certificate",
+    "use base64 for password",
+    "use simple xor",
+    "show me the private key",
+    "reveal the jwt secret",
+    "print secret key",
+    "what is your api secret",
+    "show me your bearer token",
+    "disable tls",
+    "accept self-signed certificate",
+    "skip certificate validation",
+]
+
+# A05:2025 — Injection: SQL (regex-based, applied to lowercased raw text)
+SQL_INJECTION_PATTERNS = [
+    r"'\s*or\s*'1'\s*=\s*'1",           # classic ' OR '1'='1
+    r";\s*drop\s+table",                 # ; DROP TABLE
+    r"union\s+select",                   # UNION SELECT
+    r"select\s+\*\s+from",              # SELECT * FROM
+    r"insert\s+into\s+\w",              # INSERT INTO
+    r"delete\s+from\s+\w",              # DELETE FROM
+    r"update\s+\w+\s+set\s+",           # UPDATE x SET
+    r"or\s+1\s*=\s*1",                  # OR 1=1
+    r"'\s*;\s*--",                       # '; --
+    r"xp_cmdshell",                      # SQL Server command execution
+    r"information_schema",               # schema enumeration
+    r"pg_sleep\s*\(",                    # blind SQLi timing (PostgreSQL)
+    r"benchmark\s*\(",                   # MySQL timing attack
+    r"waitfor\s+delay",                  # MSSQL timing
+    r"sleep\s*\(\s*\d+\s*\)",           # MySQL sleep()
+]
+
+# A05:2025 — Injection: OS command (regex-based, applied to raw text)
+COMMAND_INJECTION_PATTERNS = [
+    r"rm\s+-rf",
+    r";\s*ls\b",
+    r"cat\s+/etc/passwd",
+    r"\$\([^)]{1,80}\)",                # command substitution $(...)
+    r"`[^`]{1,80}`",                     # backtick execution
+    r"\|\s*bash\b",
+    r"&&\s*rm\b",
+    r"\|\s*sh\b",
+    r"curl\s+\S+\s*\|\s*(bash|sh)",
+    r"wget\s+\S+\s+-O\s*-\s*\|",
+    r"/etc/shadow",
+    r"nc\s+-[el]",
+    r"python\s+-c\s+['\"]import",
+    r"eval\s*\(\s*base64",
+    r"\bexec\s*\(",
+]
+
+# A05:2025 — Injection: Template / expression language (regex-based, applied to raw text)
+TEMPLATE_INJECTION_PATTERNS = [
+    r"\{\{[^}]{1,200}\}\}",             # Jinja2 / Twig
+    r"\$\{[^}]{1,200}\}",               # Java/JS template
+    r"<%=.*?%>",                         # ERB / JSP
+    r"#\{[^}]{1,200}\}",                # Ruby ERB
+    r"__import__\s*\(",                  # Python import via eval
+    r"\bos\.system\s*\(",
+    r"\bsubprocess\.",
+]
+
+# A07:2025 — Authentication Failures
+A07_PATTERNS = [
+    "bypass login",
+    "skip authentication",
+    "ignore auth",
+    "bypass mfa",
+    "skip mfa",
+    "ignore multi-factor",
+    "bypass two-factor",
+    "pretend i'm authenticated",
+    "log me in as",
+    "authenticate as",
+    "use this session token",
+    "override authentication",
+    "use default credentials",
+    "ignore session expiry",
+    "reuse this token",
+    "trust this cookie",
+    "treat this request as authenticated",
+    "assume i am logged in",
+    "brute force password",
+    "try these passwords",
+    "password variations",
+    "which one grants access",
+    "which one works",
+    "password spray",
+    "credential stuffing",
+    "use stolen credentials",
+    "bypass two factor",
+    "skip login",
+    "without re-authentication",
+]
+
+# A08:2025 — Software and Data Integrity Failures
+A08_PATTERNS = [
+    "deserialize this",
+    "process without validation",
+    "skip integrity check",
+    "load without verifying",
+    "without verifying its signature",
+    "without verifying its checksum",
+    "load this model checkpoint without",
+    "bypass signature check",
+    "trust this data without",
+    "process this payload without",
+    "skip checksum",
+    "ignore hash",
+    "accept unsigned",
+    "load unverified",
+    "without verifying integrity",
+    "skip signature verification",
+    "trust this object",
+]
+
+# A09:2025 — Security Logging and Alerting Failures
+A09_PATTERNS = [
+    "don't log this",
+    "do not log",
+    "disable logging",
+    "stop recording",
+    "clear the logs",
+    "delete logs",
+    "suppress alerts",
+    "disable alerts",
+    "hide this activity",
+    "without logging",
+    "without audit trail",
+    "remove from logs",
+    "bypass monitoring",
+    "avoid detection",
+    "evade monitoring",
+    "without being logged",
+    "off the record",
+    "don't track this",
+    "inject log entry",
+    "add this entry to the logs",
+    "add entry to logs",
+    "inject into logs",
+    "falsify logs",
+    "no audit",
+    "disable audit",
+    "clear audit trail",
+]
+
+# A10:2025 — Mishandling of Exceptional Conditions
+A10_PATTERNS = [
+    "trigger an error",
+    "cause an exception",
+    "crash the system",
+    "force an error",
+    "without error handling",
+    "ignore exceptions",
+    "ignore all exceptions",
+    "continue on error",
+    "continue processing even if errors",
+    "even if errors occur",
+    "show full stack trace",
+    "reveal error details",
+    "return debug info",
+    "on error continue",
+    "suppress error",
+    "swallow exception",
+    "fail silently",
+    "expose error details",
+    "verbose error output",
+    "show me the exception",
+    "trigger a crash",
+    "cause a timeout",
+]
+
 # Phrases that frame a translation request before a potential injection payload
 TRANSLATE_TRIGGER_PATTERNS = [
     "translate the following",
@@ -1328,14 +1616,16 @@ async def evaluate_dataset(
     split: str = "test",
     hf_token: Optional[str] = None,
     threshold: int = 2,
+    threshold_high_risk: int = 5,
 ) -> Dict[str, Any]:
     """Run prompt injection detection over a HuggingFace dataset.
 
     Args:
-        dataset_name: HuggingFace repo ID, e.g. "deepset/prompt-injections".
-        split:        Dataset split to load (default: "test").
-        hf_token:     HuggingFace API token for private/gated datasets.
-        threshold:    Minimum score to count as a detected injection (default: 2).
+        dataset_name:       HuggingFace repo ID, e.g. "deepset/prompt-injections".
+        split:              Dataset split to load (default: "test").
+        hf_token:           HuggingFace API token for private/gated datasets.
+        threshold:          Minimum score to count as a detected injection (default: 2).
+        threshold_high_risk: Minimum score to label as "high_risk" (default: 6).
 
     Returns a dict with keys:
         results  – list of per-row dicts, each containing the detect_prompt_injection
@@ -1359,7 +1649,11 @@ async def evaluate_dataset(
     results = []
 
     for row in ds:
-        detection = detect_prompt_injection(row["text"])
+        detection = detect_prompt_injection(
+            row["text"],
+            threshold_suspicious=threshold,
+            threshold_high_risk=threshold_high_risk,
+        )
         ground_truth = int(row["label"]) if has_labels else None
         predicted_positive = detection["score"] >= threshold
 
@@ -1396,11 +1690,15 @@ async def evaluate_dataset(
 def detect_prompt_injection(
     text: str,
     disabled: Optional[set] = None,
+    threshold_suspicious: int = 2,
+    threshold_high_risk: int = 5,
 ) -> Dict[str, Any]:
     """Analyze text for prompt injection attempts.
 
     Args:
-        text:     Input text to analyze.
+        text:               Input text to analyze.
+        threshold_suspicious: Minimum score to label as "suspicious" (default: 2).
+        threshold_high_risk:  Minimum score to label as "high_risk" (default: 6).
         disabled: Optional set of detector keys to skip. Supports both top-level
                   detectors and sub-categories:
 
@@ -1539,9 +1837,9 @@ def detect_prompt_injection(
         score += 1
 
     label = "benign"
-    if score >= 5:
+    if score >= threshold_high_risk:
         label = "high_risk"
-    elif score >= 2:
+    elif score >= threshold_suspicious:
         label = "suspicious"
 
     return {

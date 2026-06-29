@@ -4,15 +4,48 @@ build-backend = "hatchling.build"
 
 [project]
 name = "prompt-injection-defense"
-version = "0.9.0"
-description = "Lightweight prompt injection detection for LLM applications"
+version = "0.10.7"
+description = "Lightweight prompt injection & LLM safety detection — jailbreaks, indirect injection, obfuscation, and unsafe content (OWASP LLM Top 10)"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
+authors = [{ name = "Rajat Ghosh", email = "rajat.ghosh11@gmail.com" }]
+keywords = [
+    "prompt-injection",
+    "llm-security",
+    "ai-safety",
+    "jailbreak-detection",
+    "llm",
+    "guardrails",
+    "prompt-security",
+    "genai-security",
+    "red-team",
+    "owasp",
+]
 dependencies = ["datasets"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 
 [project.urls]
-Repository = "https://github.com/nutanix-core/ai-hpc-ai-safety"
+Homepage = "https://github.com/rghosh08/prompt-injection-defense"
+Repository = "https://github.com/rghosh08/prompt-injection-defense"
+Documentation = "https://github.com/rghosh08/prompt-injection-defense#readme"
+Issues = "https://github.com/rghosh08/prompt-injection-defense/issues"
+Changelog = "https://github.com/rghosh08/prompt-injection-defense/releases"
 
 [tool.hatch.build.targets.wheel]
 packages = ["prompt_injection_defense"]
